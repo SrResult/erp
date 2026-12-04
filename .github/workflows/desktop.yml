@@ -1,0 +1,36 @@
+# Windows installer (.exe). desktop/ folder badalne par ya Actions tab se manually chalayein.
+# Artifacts se "School-ERP-Setup-x.exe" download karein.
+name: Desktop (Windows) Build
+
+on:
+  push:
+    branches: [main]
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - run: npm ci
+
+      - name: Build installer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win nsis --publish never -c.extraMetadata.version=1.0.${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: school-erp-windows-${{ github.run_number }}
+          path: desktop/dist/*.exe
