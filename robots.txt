@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /app.html
+Disallow: /login.html
+Disallow: /supabase/
+
+Sitemap: https://YOUR-DOMAIN/sitemap.xml

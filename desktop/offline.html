@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><title>Internet nahi hai</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1b4c;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;text-align:center}
+  .liquid{width:96px;height:96px;border-radius:50%;border:4px solid #fff;position:relative;overflow:hidden;margin:0 auto 20px}
+  .liquid::before{content:"";position:absolute;width:200%;height:200%;left:-50%;top:100%;border-radius:40%;background:#2f7cf6;animation:f 2.4s ease-in-out infinite,s 3s linear infinite}
+  @keyframes f{70%,100%{top:15%}} @keyframes s{to{transform:rotate(360deg)}}
+  button{background:#2f7cf6;color:#fff;border:0;border-radius:10px;padding:12px 26px;font:600 15px inherit;cursor:pointer;margin-top:14px}
+  p{color:#c7cdea}
+</style></head>
+<body><main><div class="liquid"></div><h1>Internet connection nahi hai</h1><p>Connection aate hi app apne aap khul jayegi.</p>
+<button id="r">Dobara try karein</button></main>
+<script>
+  const u = new URLSearchParams(location.search).get("u");
+  const go = () => { if (u && /^https:\/\//.test(u)) location.href = u; };
+  document.getElementById("r").onclick = go;
+  addEventListener("online", go);
+  setInterval(() => navigator.onLine && go(), 15000);
+</script></body></html>

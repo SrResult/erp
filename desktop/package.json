@@ -1,0 +1,31 @@
+{
+  "name": "ocs-school-erp-desktop",
+  "version": "1.0.0",
+  "description": "OCS School ERP — School Management System",
+  "author": "OCS Digital",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "in.ocsdigital.schoolerp.desktop",
+    "productName": "School ERP",
+    "artifactName": "School-ERP-Setup-${version}.${ext}",
+    "files": ["main.js", "config.json", "offline.html", "icon.png"],
+    "directories": { "output": "dist" },
+    "win": { "target": "nsis", "icon": "icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "School ERP"
+    }
+  }
+}
