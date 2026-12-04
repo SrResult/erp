@@ -1,0 +1,31 @@
+{
+	"appId": "in.ocsdigital.schoolerp",
+	"appName": "School ERP",
+	"webDir": "www",
+	"android": {
+		"allowMixedContent": false,
+		"captureInput": true
+	},
+	"plugins": {
+		"SystemBars": {
+			"insetsHandling": "css",
+			"initialViewportFitValueHint": "cover"
+		},
+		"SplashScreen": {
+			"launchShowDuration": 1200,
+			"backgroundColor": "#0d1b4c",
+			"showSpinner": false
+		},
+		"StatusBar": {
+			"backgroundColor": "#0d1b4c",
+			"style": "DARK"
+		},
+		"PushNotifications": {
+			"presentationOptions": [
+				"badge",
+				"sound",
+				"alert"
+			]
+		}
+	}
+}
