@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c0b1d">
+<title>Super Admin Login</title>
+<link rel="icon" href="assets/img/favicon.svg">
+<link rel="stylesheet" href="assets/vendor/fa/all.min.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<style>
+  body{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(900px 500px at 80% 0%,#3b1d7a,transparent),linear-gradient(160deg,#0c0b1d,#14122b 60%,#1e0f45)}
+  .lbox{width:100%;max-width:400px;padding:30px 26px;border-top:4px solid #7c3aed}
+  .lbox h1{font-size:22px;text-align:center;margin:12px 0 4px}.lbox p.s{text-align:center;color:var(--muted);margin:0 0 20px}
+  .shield{width:70px;height:70px;margin:0 auto;border-radius:20px;display:grid;place-items:center;font-size:30px;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb)}
+  .alert{background:#fee2e2;color:#991b1b;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+  .btn{background:#7c3aed}
+</style>
+</head>
+<body>
+<main class="card lbox" id="content">
+  <div class="shield" aria-hidden="true"><i class="fa-solid fa-user-shield"></i></div>
+  <h1>Super Admin</h1>
+  <p class="s">Sirf software owner ke liye</p>
+  <div class="alert" hidden role="alert"></div>
+  <form class="f" novalidate>
+    <label class="s12"><span class="req">Email</span><input type="email" name="email" autocomplete="username" required></label>
+    <label class="s12"><span class="req">Password</span>
+      <div class="pw"><input type="password" name="password" autocomplete="current-password" required><button type="button" data-pw aria-label="Password dikhayein"><i class="fa-regular fa-eye"></i></button></div></label>
+    <div class="full"><button class="btn" style="width:100%"><i class="fa-solid fa-right-to-bracket"></i> Login</button></div>
+  </form>
+  <p class="hint" style="text-align:center;margin:14px 0 0">School / coaching / college staff aur parents <a href="login.html">yahan login karein</a>.</p>
+</main>
+<script src="assets/vendor/supabase.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/core.js"></script>
+<script>
+const form = $("form"), alertBox = $(".alert");
+const showErr = (m) => { alertBox.hidden = false; alertBox.textContent = m; };
+try { localStorage.setItem("loginPage", "admin.html"); } catch {}
+try { const m = sessionStorage.getItem("adminErr"); if (m) { showErr(m); sessionStorage.removeItem("adminErr"); } } catch {}
+if (new URLSearchParams(location.search).get("e") === "noprofile") showErr("Is account ka profile nahi mila. first-super-admin.sql chalayein.");
+
+// Sirf super_admin role hi aage jaye; koi aur login kare to turant logout
+async function onlySuper() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data: me } = await sb.from("profiles").select("role").eq("id", session.user.id).maybeSingle();
+  if (me?.role === "super_admin") return (location.href = "app.html");
+  try { sessionStorage.setItem("adminErr", "Ye page sirf Super Admin ke liye hai. Institute users login.html se login karein."); } catch {}
+  await sb.auth.signOut(); // SIGNED_OUT -> isi page par reload, error upar dikhega
+}
+onlySuper();
+
+form.addEventListener("submit", async (ev) => {
+  ev.preventDefault(); alertBox.hidden = true;
+  if (!validate(form)) return;
+  await busy($("button.btn", form), async () => {
+    try {
+      const r = await fn("login", { login: form.email.value.trim().toLowerCase(), password: form.password.value });
+      const { error: se } = await sb.auth.setSession(r);
+      if (se) throw new Error("Login session nahi bana: " + se.message);
+      await onlySuper();
+    } catch (err) {
+      showErr(err.message); form.password.value = ""; form.password.focus();
+    }
+  });
+});
+</script>
+</body>
+</html>
