@@ -9,6 +9,10 @@ const rs = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFracti
 const fd = (d) => (d ? new Date(d).toLocaleDateString("en-GB") : "-");
 const today = () => new Date().toISOString().slice(0, 10);
 const page = (name, def) => (PAGES[name] = def);
+// Super Admin ka login page alag (admin.html), baaki sab login.html
+const loginPage = () => { try { return localStorage.getItem("loginPage") || "login.html"; } catch { return "login.html"; } };
+// Institute type ke hisaab se shabd: school / institute (coaching) / college
+const instWord = () => ({ coaching: "institute", college: "college" }[S.school?.type] || "school");
 const LOADER = `<div class="inline-load"><div class="liquid"><span></span></div></div>`;
 
 /* ---------- data helpers ---------- */
@@ -243,13 +247,13 @@ const MENUS = {
   ],
   super_admin: [
     ["Main", [M("dashboard", "fa-gauge", "Dashboard")]],
-    ["Platform", [M("schools", "fa-school", "Schools"), M("school-admins", "fa-user-shield", "School Admin Logins"), M("messages", "fa-inbox", "Website Enquiries")]],
+    ["Platform", [M("schools", "fa-school", "Institutes"), M("school-admins", "fa-user-shield", "Institute Admin Logins"), M("messages", "fa-inbox", "Website Enquiries")]],
     ["Admin", [M("site-settings", "fa-sliders", "Site Settings / Favicon"), M("smtp", "fa-envelope", "SMTP Settings")]],
     ["Account", [M("password", "fa-key", "Password Change"), M("logout", "fa-right-from-bracket", "Logout", "c-red")]],
   ],
 };
 MENUS.parent = MENUS.student;
-const ROLE_LABEL = { super_admin: "Super Admin", school_admin: "School Admin", teacher: "Teacher", student: "Student", parent: "Parent" };
+const ROLE_LABEL = { super_admin: "Super Admin", school_admin: "Institute Admin", teacher: "Teacher", student: "Student", parent: "Parent" };
 
 /* ---------- theme ---------- */
 const THEMES = [["navy", "#1e3a8a"], ["green", "#0f766e"], ["purple", "#7c3aed"]];
@@ -329,7 +333,7 @@ async function route() {
   const [name = "dashboard", ...params] = location.hash.replace(/^#\/?/, "").split("/");
   document.body.classList.remove("nav-open");
   if (name === "logout") {
-    if (await confirmBox("Logout karna chahte hain?", { ok: "Logout", danger: false })) { await window.onLogout?.().catch(() => {}); await sb.auth.signOut(); location.href = "login.html"; }
+    if (await confirmBox("Logout karna chahte hain?", { ok: "Logout", danger: false })) { await window.onLogout?.().catch(() => {}); await sb.auth.signOut(); location.href = loginPage(); }
     else history.back();
     return;
   }
@@ -351,10 +355,10 @@ async function boot() {
     document.body.innerHTML = `<div class="empty" style="padding:60px"><i class="fa-solid fa-gear"></i>assets/js/config.js me apna Supabase URL aur anon key daalein.</div>`; return;
   }
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return (location.href = "login.html");
+  if (!session) return (location.href = loginPage());
   S.user = session.user;
   const { data: me } = await sb.from("profiles").select("*").eq("id", S.user.id).single();
-  if (!me) { await sb.auth.signOut(); return (location.href = "login.html?e=noprofile"); }
+  if (!me) { await sb.auth.signOut(); return (location.href = loginPage() + "?e=noprofile"); }
   S.me = me;
   if (me.school_id) {
     S.school = (await sb.from("schools").select("*").eq("id", me.school_id).single()).data;
@@ -364,7 +368,7 @@ async function boot() {
       document.body.innerHTML = `<div class="card" style="max-width:460px;margin:12vh auto;text-align:center;padding:30px"><i class="fa-solid fa-lock" style="font-size:40px;color:var(--red)"></i>
         <h2 style="margin:12px 0">Subscription khatam ho gaya</h2><p style="color:var(--muted)">${e(S.school?.name || "")} ka plan ${S.school?.expires_on ? fd(S.school.expires_on) + " ko" : ""} band hai. Renew ke liye sampark karein.</p>
         <a class="btn green" href="https://wa.me/${CONFIG.SUPPORT_PHONE}"><i class="fa-brands fa-whatsapp"></i> WhatsApp karein</a>
-        <p><button class="btn ghost" onclick="sb.auth.signOut().then(()=>location.href='login.html')">Logout</button></p></div>`;
+        <p><button class="btn ghost" onclick="sb.auth.signOut().then(()=>location.href=loginPage())">Logout</button></p></div>`;
       return;
     }
     try { S.sess = localStorage.getItem("sess"); } catch {}
@@ -378,4 +382,4 @@ async function boot() {
   $(".loader")?.classList.add("hide");
   window.onBoot?.();
 }
-sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") location.href = "login.html"; });
+sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") location.href = loginPage(); });
