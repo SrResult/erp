@@ -24,21 +24,18 @@
 <body>
 <main class="card lbox" id="content">
   <div class="liquid" aria-hidden="true"><span>S</span></div>
-  <h1>School Login</h1>
-  <p class="s">Admin · Teacher · Student · Parent</p>
-  <div class="tabs" role="tablist">
-    <button type="button" class="on" data-mode="id" role="tab">School ID se</button>
-    <button type="button" data-mode="email" role="tab">Email se</button>
-  </div>
+  <h1>Institute Login</h1>
+  <p class="s">School · Coaching · College</p>
   <div class="alert" hidden role="alert"></div>
   <form class="f" novalidate>
-    <label class="s12" data-code><span class="req">School Code</span><input name="school_code" autocomplete="organization" placeholder="e.g. dch" required></label>
-    <label class="s12"><span class="req" data-ltext>Login ID</span><input name="login" autocomplete="username" required placeholder="e.g. adm002"></label>
+    <label class="s12"><span class="req">Institute Code</span><input name="school_code" autocomplete="organization" autocapitalize="none" placeholder="e.g. dch" required></label>
+    <label class="s12"><span class="req">Login ID</span><input name="login" autocomplete="username" autocapitalize="none" required placeholder="e.g. adm002"></label>
     <label class="s12"><span class="req">Password</span>
       <div class="pw"><input type="password" name="password" autocomplete="current-password" required><button type="button" data-pw aria-label="Password dikhayein"><i class="fa-regular fa-eye"></i></button></div></label>
     <div class="full"><button class="btn" style="width:100%"><i class="fa-solid fa-right-to-bracket"></i> Login</button></div>
   </form>
-  <p data-web-only style="text-align:center;font-size:13px;margin:16px 0 0"><a href="index.html">← Website par jaayein</a></p>
+  <p class="hint" style="text-align:center;margin:14px 0 0">Institute Code aur Login ID aapke school / coaching / college office se milega.</p>
+  <p data-web-only style="text-align:center;font-size:13px;margin:10px 0 0"><a href="index.html">← Website par jaayein</a></p>
 </main>
 <script src="assets/vendor/supabase.js"></script>
 <script src="assets/js/config.js"></script>
@@ -46,29 +43,26 @@
 <script src="assets/js/native.js"></script>
 <script>
 const form = $("form"), alertBox = $(".alert");
-let mode = "id";
-try { form.school_code.value = localStorage.getItem("school_code") || new URLSearchParams(location.search).get("school") || ""; } catch {}
-$$("[data-mode]").forEach((b) => b.onclick = () => {
-  mode = b.dataset.mode; $$("[data-mode]").forEach((x) => x.classList.toggle("on", x === b));
-  $("[data-code]").hidden = mode === "email"; form.school_code.required = mode === "id";
-  $("[data-ltext]").textContent = mode === "email" ? "Email" : "Login ID";
-  form.login.type = mode === "email" ? "email" : "text";
-});
+try { localStorage.setItem("loginPage", "login.html"); } catch {}
+try { form.school_code.value = new URLSearchParams(location.search).get("school") || localStorage.getItem("school_code") || ""; } catch {}
 sb.auth.getSession().then(({ data }) => { if (data.session) location.href = "app.html"; });
-if (new URLSearchParams(location.search).get("e") === "noprofile") { alertBox.hidden = false; alertBox.textContent = "Is account ka profile nahi mila. Admin se sampark karein."; }
+if (new URLSearchParams(location.search).get("e") === "noprofile") { alertBox.hidden = false; alertBox.textContent = "Is account ka profile nahi mila. Office se sampark karein."; }
 
 form.addEventListener("submit", async (ev) => {
   ev.preventDefault(); alertBox.hidden = true;
+  form.school_code.value = form.school_code.value.trim().toLowerCase();
+  form.login.value = form.login.value.trim().toLowerCase();
   if (!validate(form)) return;
-  const d = formData(form);
+  if (form.login.value.includes("@")) { alertBox.hidden = false; alertBox.textContent = "Yahan email nahi, Login ID daalein (jaise adm002)."; return; }
   await busy($("button.btn", form), async () => {
     try {
-      const r = await fn("login", { login: d.login, password: form.password.value, school_code: mode === "id" ? d.school_code : "" });
-      await sb.auth.setSession(r);
-      try { if (mode === "id") localStorage.setItem("school_code", d.school_code); } catch {}
+      const r = await fn("login", { login: form.login.value, password: form.password.value, school_code: form.school_code.value });
+      const { error: se } = await sb.auth.setSession(r);
+      if (se) throw new Error("Login session nahi bana: " + se.message);
+      try { localStorage.setItem("school_code", form.school_code.value); } catch {}
       location.href = "app.html";
     } catch (err) {
-      alertBox.hidden = false; alertBox.textContent = err.message;
+      alertBox.hidden = false; alertBox.textContent = err.message.replace("School Code", "Institute Code");
       form.password.value = ""; form.password.focus();
     }
   });
