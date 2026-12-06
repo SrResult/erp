@@ -35,8 +35,8 @@ const DOCS = {
           <div class="emer"><small>EMERGENCY CONTACT</small><br><b>${e(s.father || "")} — ${e(s.alt_mobile || s.mobile || "-")}</b></div>
           <div class="qr"><div>${qrSvg(`${S.school.name}|${s.adm_no}|${s.name}|${S.sess}`)}</div><div><small style="color:var(--pc1);font-weight:700;letter-spacing:1px">SCAN TO VERIFY</small><br><b style="font-family:monospace;font-size:15px">${e(s.adm_no)}</b><br><small>Valid for session</small><br><b>${e(S.sess)}</b></div></div>
           <div class="ret"><small style="color:var(--pc1);font-weight:700;letter-spacing:1px">IF FOUND, PLEASE RETURN TO</small><br><b>${e(S.school.name)}</b><br>${e(S.school.address || "")}<br>${S.school.phone ? "Ph: " + e(S.school.phone) : ""}<br>${e(S.school.email || "")}</div>
-          <p class="note"><b>Note:</b> This card must be carried daily and shown on demand. It is not transferable. Loss of the card must be reported to the school office at once.</p></div>
-        <div class="back-f">THIS CARD IS THE PROPERTY OF THE SCHOOL</div></div></div>`, { back: S.me.role === "school_admin" ? `<a class="btn ghost" href="#/student/${id}">← Back to Profile</a>` : "" });
+          <p class="note"><b>Note:</b> This card must be carried daily and shown on demand. It is not transferable. Loss of the card must be reported to the ${instWord()} office at once.</p></div>
+        <div class="back-f">THIS CARD IS THE PROPERTY OF THE ${instWord().toUpperCase()}</div></div></div>`, { back: S.me.role === "school_admin" ? `<a class="btn ghost" href="#/student/${id}">← Back to Profile</a>` : "" });
   },
 
   async report(el, id, examId) {
@@ -78,8 +78,8 @@ const DOCS = {
       <div class="sec-t">PREVIOUS SCHOOL (IF ANY)</div><div class="form-lines">${L("School Name", "", "wide")}${L("Last Class Studied")}${L("TC Number")}</div>
       <div class="sec-t">TERMS & CONDITIONS</div><ol style="font-size:12px;color:#444;margin:0;padding-left:18px;line-height:1.7">
         <li>Admission will be confirmed only after verification of original documents and payment of admission fees.</li><li>Fees once paid are non-refundable and non-transferable.</li>
-        <li>The school reserves the right to refuse admission without assigning any reason.</li><li>Parents/Guardians must inform the school office of any change in address or contact number.</li>
-        <li>The information provided in this form is true to the best of my knowledge.</li><li>I agree to abide by all rules and regulations of the school.</li></ol>
+        <li>The ${instWord()} reserves the right to refuse admission without assigning any reason.</li><li>Parents/Guardians must inform the ${instWord()} office of any change in address or contact number.</li>
+        <li>The information provided in this form is true to the best of my knowledge.</li><li>I agree to abide by all rules and regulations of the ${instWord()}.</li></ol>
       <div class="signs"><div>Parent / Guardian Signature</div><div>Principal / Authorized Signatory</div></div>
       <p style="text-align:center;color:#888;font-size:12px;margin-top:16px">Computer-generated admission form. Form No. ${e(r.form_no)} is unique to this applicant. ${r.form_fee ? `Form fee paid: ${rs(r.form_fee)}` : ""}</p></div>`,
       { colours: false, back: r.status === "form_issued" ? `<a class="btn ghost" href="#/admission/enq/${r.id}"><i class="fa-solid fa-user"></i> Take Admission with this Form</a>` : "" });
@@ -108,12 +108,12 @@ const DOCS = {
   },
 
   async tc(el, id) { await cert(el, id, "TRANSFER CERTIFICATE", (s) => `This is to certify that <b>${e(s.name)}</b>, ${s.gender === "Female" ? "daughter" : "son"} of <b>${e(s.father || "____")}</b> and <b>${e(s.mother || "____")}</b>,
-      Admission No. <b>${e(s.adm_no)}</b>, was a bonafide student of this school. ${s.gender === "Female" ? "Her" : "His"} date of birth as per school record is <b>${fd(s.dob)}</b>.
-      ${s.gender === "Female" ? "She" : "He"} was studying in <b>${e(className(s.class_id))}</b> during the session <b>${e(S.sess)}</b>. All dues to the school have been cleared.
+      Admission No. <b>${e(s.adm_no)}</b>, was a bonafide student of this ${instWord()}. ${s.gender === "Female" ? "Her" : "His"} date of birth as per school record is <b>${fd(s.dob)}</b>.
+      ${s.gender === "Female" ? "She" : "He"} was studying in <b>${e(className(s.class_id))}</b> during the session <b>${e(S.sess)}</b>. All dues to the ${instWord()} have been cleared.
       ${s.gender === "Female" ? "She" : "He"} bears a good moral character. We wish ${s.gender === "Female" ? "her" : "him"} success in future.`, true); },
   async character(el, id) { await cert(el, id, "CHARACTER CERTIFICATE", (s) => `This is to certify that <b>${e(s.name)}</b>, ${s.gender === "Female" ? "daughter" : "son"} of <b>${e(s.father || "____")}</b>,
-      Admission No. <b>${e(s.adm_no)}</b>, has been a student of this school in <b>${e(className(s.class_id))}</b> (Session ${e(S.sess)}).
-      To the best of my knowledge, ${s.gender === "Female" ? "she" : "he"} bears a <b>good moral character</b> and has not taken part in any activity against the discipline of the school.`); },
+      Admission No. <b>${e(s.adm_no)}</b>, has been a student of this ${instWord()} in <b>${e(className(s.class_id))}</b> (Session ${e(S.sess)}).
+      To the best of my knowledge, ${s.gender === "Female" ? "she" : "he"} bears a <b>good moral character</b> and has not taken part in any activity against the discipline of the ${instWord()}.`); },
 
   async admit(el, id, examId) {
     const s = await getStudent(id), exams = await q(sb.from("exams").select("id,name").eq("session", S.sess));
