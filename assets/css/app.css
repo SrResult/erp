@@ -11,6 +11,7 @@
 [data-theme=dark]{ --side1:#14122b; --side2:#0c0b1d; --side-active:#7c3aed; --bg:#0f0d22; --card:#1a1833; --text:#e8e8f5;
   --muted:#9a98b8; --line:#2c2a4a; --shadow:0 4px 18px rgba(0,0,0,.35); }
 *{box-sizing:border-box}
+[hidden]{display:none!important} /* hidden attribute hamesha jeete (display:flex wale labels par bhi) */
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14.5px;line-height:1.45}
 a{color:var(--primary);text-decoration:none}
