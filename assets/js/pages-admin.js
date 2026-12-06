@@ -138,7 +138,7 @@ async function loginsPage(el, { roles, schools }) {
   const schName = (id) => schools?.find((s) => s.id === id)?.name || "";
   el.innerHTML = `<div class="grid g-side"><div class="card" style="align-self:start"><div class="hd"><i class="fa-solid fa-user-plus" style="color:var(--green)"></i>Naya Login banayein</div><div class="bd" data-box>
     <form class="f" novalidate>
-      ${schools ? `<label class="s12"><span class="req">School</span><select name="school_id" required><option value="">-- Select --</option>${schools.map((s) => `<option value="${s.id}">${e(s.name)} (${e(s.code)})</option>`).join("")}</select></label>`
+      ${schools ? `<label class="s12"><span class="req">Institute</span><select name="school_id" required><option value="">-- Select --</option>${schools.map((s) => `<option value="${s.id}">${e(s.name)} (${e(s.code)})</option>`).join("")}</select></label>`
         : `<label class="s12"><span class="req">Role</span><select name="role" required>${roles.map((r) => `<option value="${r}">${ROLE_LABEL[r]}</option>`).join("")}</select></label>
            <label class="s12" data-stu hidden><span class="req">Student</span><select name="student_id"><option value="">-- Select --</option>${stOpts}</select></label>`}
       <label class="s12"><span class="req">Full Name</span><input name="full_name" required></label>
@@ -178,7 +178,7 @@ async function loginsPage(el, { roles, schools }) {
   };
 }
 page("logins", { title: "User Logins", sub: "Teacher / Student / Parent ke login", roles: ADMIN, render: (el) => loginsPage(el, { roles: ["teacher", "student", "parent"] }) });
-page("school-admins", { title: "School Admin Logins", roles: SUPER, render: async (el) => loginsPage(el, { roles: ["school_admin"], schools: await q(sb.from("schools").select("id,name,code").order("name")) }) });
+page("school-admins", { title: "Institute Admin Logins", roles: SUPER, render: async (el) => loginsPage(el, { roles: ["school_admin"], schools: await q(sb.from("schools").select("id,name,code").order("name")) }) });
 
 /* ---------- School Settings (logo, favicon, socials) ---------- */
 page("school-settings", {
@@ -188,8 +188,8 @@ page("school-settings", {
     const pub = `${siteUrl()}/school.html?s=${s.code}`;
     const v = (k) => e(s[k] ?? "");
     el.innerHTML = `<form class="grid" novalidate>
-      <div class="card"><div class="hd"><i class="fa-solid fa-school"></i>School Details<span class="grow"></span><small style="font-weight:400">Code: <b>${e(s.code)}</b> ${copyBtn(s.code)}</small></div><div class="bd f">
-        <label><span class="req">School Name</span><input name="name" required value="${v("name")}"></label><label><span>Tagline / Board</span><input name="tagline" value="${v("tagline")}" placeholder="e.g. Affiliated to CBSE"></label>
+      <div class="card"><div class="hd"><i class="fa-solid fa-school"></i>Institute Details<span class="grow"></span><small style="font-weight:400">Code: <b>${e(s.code)}</b> ${copyBtn(s.code)}</small></div><div class="bd f">
+        <label><span class="req">Institute Name</span><input name="name" required value="${v("name")}"></label><label><span>Tagline / Board</span><input name="tagline" value="${v("tagline")}" placeholder="e.g. Affiliated to CBSE"></label>
         <label class="s12"><span>Address</span><input name="address" value="${v("address")}"></label>
         <label class="s4"><span>Phone</span><input name="phone" value="${v("phone")}"></label><label class="s4"><span>Email</span><input type="email" name="email" value="${v("email")}"></label>
         <label class="s4"><span>Principal</span><input name="principal" value="${v("principal")}"></label>
@@ -277,7 +277,7 @@ page("super-dash", {
     const [schools, studs, msgs] = await Promise.all([q(sb.from("schools").select("*")), q(sb.from("students").select("id", { count: "exact", head: true })), q(sb.from("contact_messages").select("id", { count: "exact", head: true }))]);
     const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
     const exp = schools.filter((s) => s.expires_on && s.expires_on <= soon);
-    el.innerHTML = `<div class="grid g4">${stat(schools.length, "Total Schools", "", "fa-school", "#3b82f6")}${stat(schools.filter((s) => s.active).length, "Active Schools", "", "fa-circle-check", "#16a34a")}
+    el.innerHTML = `<div class="grid g4">${stat(schools.length, "Total Institutes", "", "fa-school", "#3b82f6")}${stat(schools.filter((s) => s.active).length, "Active Institutes", "", "fa-circle-check", "#16a34a")}
       ${stat(studs, "Total Students", "Sab schools", "fa-users", "#a855f7")}${stat(msgs, "Website Enquiries", "", "fa-inbox", "#f59e0b")}</div>
       <div class="card" style="margin-top:16px"><div class="hd"><i class="fa-solid fa-hourglass-half" style="color:var(--orange)"></i>30 din me expire hone wale</div><div class="tbl-wrap">
       ${exp.length ? `<table class="t soft"><tbody>${exp.map((s) => `<tr><td><b>${e(s.name)}</b></td><td>${e(s.phone || "")}</td><td><span class="pill ${s.expires_on < today() ? "red" : "orange"}">${fd(s.expires_on)}</span></td>
@@ -286,16 +286,18 @@ page("super-dash", {
 });
 
 page("schools", {
-  title: "Schools", sub: "Naya school jodein, plan aur expiry", roles: SUPER,
+  title: "Institutes", sub: "School / Coaching / College jodein — plan aur expiry", roles: SUPER,
   render: (el) => crud(el, {
-    table: "schools", title: "All Schools", addLabel: "Add School", order: "created_at",
-    delMsg: "⚠️ School delete karne se uska SAARA data (students, fees, marks) hamesha ke liye mit jayega. Sirf band karna ho to Status = Blocked karein. Phir bhi delete karein?",
-    fields: [{ k: "name", label: "School Name", req: true }, { k: "code", label: "School Code (login me lagega)", req: true, span: "", attr: 'pattern="[a-z0-9-]{2,30}" placeholder="e.g. dch"' },
+    table: "schools", title: "All Institutes", addLabel: "Add Institute", order: "created_at",
+    delMsg: "⚠️ Institute delete karne se uska SAARA data (students, fees, marks) hamesha ke liye mit jayega. Sirf band karna ho to Status = Blocked karein. Phir bhi delete karein?",
+    fields: [{ k: "name", label: "Institute Name", req: true },
+      { k: "type", label: "Type", type: "select", opts: [["school", "🏫 School"], ["coaching", "📚 Coaching"], ["college", "🎓 College"]], span: "" },
+      { k: "code", label: "Institute Code (login me lagega)", req: true, span: "", attr: 'pattern="[a-z0-9-]{2,30}" placeholder="e.g. dch"' },
       { k: "phone", label: "Phone", span: "" }, { k: "email", label: "Email", type: "email", span: "" }, { k: "session", label: "Session", def: "2026-27", span: "" },
       { k: "address", label: "Address" }, { k: "plan", label: "Plan", type: "select", opts: ["basic", "standard", "premium"], span: "" },
       { k: "expires_on", label: "Expiry Date", type: "date", span: "" }, { k: "active", label: "Status", type: "select", opts: [["true", "Active"], ["false", "Blocked"]], span: "" }],
     before: (d) => ({ code: (d.code || "").toLowerCase() }),
-    cols: [["School", (r) => `<b>${e(r.name)}</b><br><small style="color:var(--muted)">${e(r.code)} · ${e(r.phone || "")}</small>`], ["Plan", (r) => `<span class="pill purple">${e(r.plan)}</span>`],
+    cols: [["Institute", (r) => `<b>${e(r.name)}</b> <span class="pill gray">${{ coaching: "Coaching", college: "College" }[r.type] || "School"}</span><br><small style="color:var(--muted)">${e(r.code)} · ${e(r.phone || "")}</small>`], ["Plan", (r) => `<span class="pill purple">${e(r.plan)}</span>`],
       ["Expiry", (r) => r.expires_on ? `<span class="pill ${r.expires_on < today() ? "red" : "green"}">${fd(r.expires_on)}</span>` : "—"], ["Status", (r) => `<span class="pill ${r.active ? "green" : "red"}">${r.active ? "Active" : "Blocked"}</span>`]],
     extra: (r) => `<a class="btn sm o-green" href="${e(siteUrl())}/school.html?s=${e(r.code)}" target="_blank" rel="noopener" aria-label="Public page"><i class="fa-solid fa-globe"></i></a><a class="btn sm o-purple" href="#/school-admins">Login</a>`,
   }),
