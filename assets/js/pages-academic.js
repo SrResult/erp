@@ -85,14 +85,14 @@ page("attendance-report", {
 });
 
 /* ---------- Simple CRUD pages ---------- */
-page("classes", { title: "Classes", sub: "School ki classes (Nursery – 12)", roles: ADMIN, render: (el) => crud(el, {
-  table: "classes", title: "Class List", addLabel: "Add Class", order: "sort", asc: true,
-  fields: [{ k: "name", label: "Class Name", req: true, attr: 'placeholder="e.g. Class 10"' }, { k: "sort", label: "Order (1,2,3…)", type: "number", def: S.classes.length + 1 }],
+page("classes", { title: "Classes / Batches / Courses", sub: "School: Class 10 · Coaching: NEET Batch A · College: BCA 1st Year", roles: ADMIN, render: (el) => crud(el, {
+  table: "classes", title: "List", addLabel: "Add Class / Batch / Course", order: "sort", asc: true,
+  fields: [{ k: "name", label: "Naam", req: true, attr: `placeholder="${{ coaching: "e.g. NEET Batch A", college: "e.g. BCA 1st Year" }[S.school.type] || "e.g. Class 10"}"` }, { k: "sort", label: "Order (1,2,3…)", type: "number", def: S.classes.length + 1 }],
   cols: [["Class", (r) => `<b>${e(r.name)}</b>`], ["Order", (r) => r.sort]],
   afterSave: () => classes(true), onLoad: () => classes(true),
   extra: () => "",
 }).then((c) => {
-  if (!S.classes.length) el.insertAdjacentHTML("afterbegin", `<div class="card" style="margin-bottom:16px"><div class="bd row">Ek click me saari classes banayein:
+  if (!S.classes.length && (S.school.type || "school") === "school") el.insertAdjacentHTML("afterbegin", `<div class="card" style="margin-bottom:16px"><div class="bd row">Ek click me saari classes banayein:
     <button class="btn green" data-seed><i class="fa-solid fa-wand-magic-sparkles"></i> Nursery se Class 12 tak</button></div></div>`);
   $("[data-seed]", el)?.addEventListener("click", async (ev) => {
     const names = ["Nursery", "LKG", "UKG", ...Array.from({ length: 12 }, (_, i) => "Class " + (i + 1))];
